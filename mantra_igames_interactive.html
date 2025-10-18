@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Mantra iGames — Interactive Prototype</title>
+<style>
+:root{
+  --bg:#f7f8fa; --card:#fff; --muted:#8b8f98; --accent:#0a84ff; --danger:#ff3b30;
+  --glass: rgba(255,255,255,0.6);
+}
+body{font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial; margin:0; background:linear-gradient(180deg,#f3f5f9,#eef2f8); color:#111; -webkit-font-smoothing:antialiased;}
+header{background:transparent; padding:18px 12px; display:flex; align-items:center; justify-content:center; box-shadow:0 1px 0 rgba(0,0,0,0.02); position:sticky; top:0; z-index:20;}
+.logo{font-weight:700; font-size:22px; color:#111;}
+.container{padding:16px; max-width:980px; margin:0 auto;}
+.grid{display:grid; grid-template-columns:repeat(2,1fr); gap:14px;}
+.card{background:var(--card); border-radius:14px; padding:12px; box-shadow:0 6px 18px rgba(15,23,42,0.06); display:flex; gap:12px; align-items:center;}
+.icon{width:68px; height:120px; border-radius:18px; display:flex; align-items:center; justify-content:center; background:linear-gradient(180deg, rgba(255,255,255,0.6), rgba(0,0,0,0.02)); box-shadow:0 4px 12px rgba(10,132,255,0.06); border:1px solid rgba(0,0,0,0.04);}
+.sil{width:48px; height:88px; border-radius:12px; background:white; border:2px solid rgba(0,0,0,0.06); display:flex; align-items:center; justify-content:center; font-weight:700; color:var(--muted);}
+.unit-name{font-weight:700; font-size:16px; color:#111;}
+.status{font-size:13px; color:var(--muted); margin-top:6px;}
+.controls{margin-left:auto; display:flex; gap:8px; align-items:center;}
+.btn{border:0; padding:8px 12px; border-radius:12px; font-weight:700; cursor:pointer; background:var(--accent); color:white;}
+.btn-ghost{background:transparent; color:var(--accent); border:1px solid rgba(10,132,255,0.08); padding:8px 12px; border-radius:12px;}
+.small{font-size:13px; padding:6px 10px; border-radius:9px;}
+.modal{position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); background:var(--card); padding:16px; border-radius:16px; box-shadow:0 20px 40px rgba(10,10,30,0.12); width:90%; max-width:480px; z-index:60;}
+.overlay{position:fixed; inset:0; background:rgba(0,0,0,0.25); z-index:55;}
+.packs{display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-top:8px;}
+.pack{background:#fff; border-radius:14px; padding:16px; text-align:center; font-weight:700; font-size:18px; box-shadow:0 8px 18px rgba(10,10,30,0.04); cursor:pointer; border:1px solid rgba(0,0,0,0.04);}
+.footer{margin-top:16px; display:flex; gap:12px; align-items:center; justify-content:center;}
+.qr-link{font-size:13px; color:var(--muted); text-decoration:none;}
+.admin-panel{margin-top:14px; background:var(--card); padding:12px; border-radius:12px; box-shadow:0 6px 18px rgba(15,23,42,0.06);}
+.table{width:100%; border-collapse:collapse; font-size:13px;}
+.table th{ text-align:left; padding:8px 6px; color:var(--muted); font-weight:700;}
+.table td{ padding:8px 6px; border-top:1px solid rgba(0,0,0,0.04);}
+.kpi{display:flex; gap:12px; margin-top:10px; flex-wrap:wrap;}
+.kpi .k{background:#fff; padding:10px; border-radius:12px; box-shadow:0 6px 18px rgba(15,23,42,0.06); min-width:140px;}
+.small-muted{font-size:13px; color:var(--muted); margin-top:6px;}
+.center{display:flex; align-items:center; justify-content:center;}
+.badge{padding:6px 10px; border-radius:999px; background:rgba(10,132,255,0.12); color:var(--accent); font-weight:700;}
+@media (min-width:700px){
+  .grid{grid-template-columns:repeat(5,1fr);}
+  .card{flex-direction:column; align-items:center; padding:18px;}
+  .icon{width:88px; height:160px;}
+  .sil{width:64px; height:110px;}
+}
+</style>
+</head>
+<body>
+<header><div class="logo">Mantra iGames</div></header>
+<div class="container" id="app">
+  <div class="center small-muted">Klik unit untuk pilih paket — pelanggan bisa buka link unit via QR.</div>
+  <div style="height:12px;"></div>
+  <div class="grid" id="grid"></div>
+
+  <div class="center" style="margin-top:16px;">
+    <button class="btn-ghost small" id="btn-admin">Dashboard Admin</button>
+  </div>
+
+  <div class="admin-panel" id="adminPanel" style="display:none;">
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <div style="font-weight:700">Admin Dashboard</div>
+      <div class="badge" id="monthRange">Last 30 days</div>
+    </div>
+
+    <div class="kpi" id="kpis"></div>
+
+    <div style="margin-top:12px;font-weight:700">History (Terbaru)</div>
+    <table class="table" id="historyTable"><thead><tr><th>Tanggal</th><th>Unit</th><th>Paket</th><th>Durasi(jam)</th><th>Harga</th></tr></thead><tbody></tbody></table>
+
+    <div style="margin-top:12px;font-weight:700">Pengaturan</div>
+    <div style="display:flex;gap:8px;margin-top:8px;"><button class="btn small" id="btn-export">Export CSV</button><button class="btn-ghost small" id="btn-clear-history">Clear History</button><button class="btn-ghost small" id="btn-reset-all">Reset All Timers</button></div>
+    <div class="small-muted" style="margin-top:8px;">Data disimpan di browser (localStorage). Untuk sinkronisasi real-time antar device, perlu hosting. </div>
+  </div>
+
+</div>
+
+<!-- modal placeholders -->
+<div id="overlay" class="overlay" style="display:none"></div>
+<div id="modal" class="modal" style="display:none"></div>
+
+<script>
+// Config
+const UNITS = Array.from({length:10}).map((_,i)=> 'MiG' + String(i+1).padStart(2,'0'));
+const PRICES = {hour:10000, p3:25000, p5:40000, h12:80000, h24:130000, week:700000, month:2400000};
+
+// Storage keys
+const stateKey = (u)=> 'mantra_state_' + u;
+const historyKey = 'mantra_history_v1';
+
+// Utilities
+function now(){return Date.now();}
+function fmtMoney(n){ return 'Rp ' + n.toLocaleString(); }
+function msToHMS(ms){
+  if(ms<=0) return '00:00:00';
+  let s=Math.floor(ms/1000); const h=Math.floor(s/3600); s%=3600; const m=Math.floor(s/60); const sec=s%60;
+  return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0');
+}
+function saveState(unit, st){ localStorage.setItem(stateKey(unit), JSON.stringify(st)); broadcast(unit); }
+function loadState(unit){ const v=localStorage.getItem(stateKey(unit)); return v?JSON.parse(v):{status:'idle', start:0, end:0, pack:'', price:0}; }
+function addHistory(entry){
+  let hist = JSON.parse(localStorage.getItem(historyKey)||'[]');
+  hist.unshift(entry); // newest first
+  localStorage.setItem(historyKey, JSON.stringify(hist));
+  broadcast('history');
+}
+function loadHistory(){ return JSON.parse(localStorage.getItem(historyKey)||'[]'); }
+function broadcast(k){ try{ localStorage.setItem('mantra_bcast_'+k, Date.now()); }catch(e){} }
+
+// Init states
+UNITS.forEach(u=>{ if(!localStorage.getItem(stateKey(u))) saveState(u,{status:'idle', start:0, end:0, pack:'', price:0}); });
+
+// Render grid
+const grid = document.getElementById('grid');
+function renderGrid(){
+  grid.innerHTML='';
+  UNITS.forEach((u, idx)=>{
+    const st = loadState(u);
+    const remaining = Math.max(0, st.end - now());
+    const statusText = st.status==='idle' ? 'Idle' : (st.status==='active' ? 'Active' : st.status);
+    const colorList = ['#0a84ff','#32d74b','#8e8de8','#9aa0a6','#ffd60a','#ff9f0a','#ff375f','#5ac8fa','#bf5af2','#34c759'];
+    const accent = colorList[idx % colorList.length];
+    const card = document.createElement('div'); card.className='card';
+    card.innerHTML = `
+      <div class="icon" style="border-color:${accent}33;"><div class="sil" style="border:2px solid ${accent}">${u}</div></div>
+      <div style="flex:1">
+        <div class="unit-name">${u}</div>
+        <div class="status" id="${u}-status">Status: ${statusText}</div>
+        <div class="status" id="${u}-time">${st.status==='active'?msToHMS(remaining):'--:--:--'}</div>
+      </div>
+      <div class="controls">
+        <button class="btn small" onclick="openPacks('${u}')">Mulai</button>
+        <button class="btn-ghost small" onclick="openQR('${u}')">QR</button>
+      </div>`;
+    grid.appendChild(card);
+  });
+}
+renderGrid();
+
+// Modal handling
+const overlay = document.getElementById('overlay');
+const modal = document.getElementById('modal');
+function showModal(html){ overlay.style.display='block'; modal.style.display='block'; modal.innerHTML=html; }
+function closeModal(){ overlay.style.display='none'; modal.style.display='none'; modal.innerHTML=''; }
+
+overlay.addEventListener('click', closeModal);
+
+// Open packs
+function openPacks(unit){
+  const html = `
+    <div style="font-weight:800; text-align:center; font-size:18px;">Pilih Paket Sewa</div>
+    <div style="margin-top:10px; display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
+      <div style="width:100%; text-align:center; color:var(--muted);">Unit: <strong>${unit}</strong></div>
+    </div>
+    <div class="packs" style="margin-top:12px;">
+      <div class="pack" onclick="startPack('${unit}','hour')">1 Jam<br><small class="small-muted">${fmtMoney(PRICES.hour)}</small></div>
+      <div class="pack" onclick="startPack('${unit}','p3')">3 Jam<br><small class="small-muted">${fmtMoney(PRICES.p3)}</small></div>
+      <div class="pack" onclick="startPack('${unit}','p5')">5 Jam<br><small class="small-muted">${fmtMoney(PRICES.p5)}</small-muted></div>
+      <div class="pack" onclick="startPack('${unit}','h12')">12 Jam<br><small class="small-muted">${fmtMoney(PRICES.h12)}</small></div>
+      <div class="pack" onclick="startPack('${unit}','h24')">24 Jam<br><small class="small-muted">${fmtMoney(PRICES.h24)}</small></div>
+      <div class="pack" onclick="startPack('${unit}','week')">Mingguan<br><small class="small-muted">${fmtMoney(PRICES.week)}</small></div>
+      <div class="pack" style="grid-column:1/3; margin-top:6px;" onclick="startPack('${unit}','month')">Bulanan<br><small class="small-muted">${fmtMoney(PRICES.month)}</small></div>
+    </div>
+    <div class="footer"><button class="btn-ghost small" onclick="closeModal()">Batal</button></div>
+  `;
+  showModal(html);
+}
+
+// Start pack
+function startPack(unit, pack){
+  const s = loadState(unit);
+  const st = now();
+  let dur=0, price=0;
+  if(pack==='hour'){ dur=1*60*60*1000; price=PRICES.hour; }
+  if(pack==='p3'){ dur=3*60*60*1000; price=PRICES.p3; }
+  if(pack==='p5'){ dur=5*60*60*1000; price=PRICES.p5; }
+  if(pack==='h12'){ dur=12*60*60*1000; price=PRICES.h12; }
+  if(pack==='h24'){ dur=24*60*60*1000; price=PRICES.h24; }
+  if(pack==='week'){ dur=7*24*60*60*1000; price=PRICES.week; }
+  if(pack==='month'){ dur=30*24*60*60*1000; price=PRICES.month; }
+  const end = st + dur;
+  const newState = {status:'active', start:st, end:end, pack:pack, price:price};
+  saveState(unit, newState);
+  addHistory({unit:unit, start:st, end:end, pack:pack, price:price, complete:false});
+  closeModal();
+  renderGrid();
+  renderAdmin();
+}
+
+// Stop/Ctrl functions
+function stopTimer(unit){
+  if(!confirm('Stop & clear timer for '+unit+' ?')) return;
+  const s={status:'idle', start:0, end:0, pack:'', price:0};
+  saveState(unit,s);
+  let hist = loadHistory().map(h=> h.unit===unit && !h.complete ? {...h, canceled:true, complete:true} : h);
+  localStorage.setItem(historyKey, JSON.stringify(hist));
+  renderGrid(); renderAdmin();
+}
+function pauseTimer(unit){
+  const s=loadState(unit);
+  if(s.status!=='active') return alert('Timer bukan aktif');
+  s.remaining = s.end - now();
+  s.status='paused'; s.end=0;
+  saveState(unit,s);
+  renderGrid(); renderAdmin();
+}
+function resumeTimer(unit){
+  const s=loadState(unit);
+  if(s.status!=='paused') return alert('Timer belum paused');
+  s.start = now(); s.end = s.start + (s.remaining || 0); delete s.remaining; s.status='active';
+  saveState(unit,s);
+  renderGrid(); renderAdmin();
+}
+
+// QR open
+function openQR(unit){
+  const url = location.origin + location.pathname + '?unit=' + unit;
+  const fallback = location.href.split('?')[0] + '?unit=' + unit;
+  const final = (location.origin==='null' || !location.origin) ? fallback : url;
+  window.open(final, '_blank');
+}
+
+// Ticker to auto-complete and update UI
+function tick(){
+  let changed=false;
+  UNITS.forEach(u=>{
+    const s=loadState(u);
+    if(s.status==='active' && s.end<=now()){
+      s.status='idle'; const st=s.start; const en=s.end; const pr=s.price;
+      s.start=0; s.end=0; s.pack=''; s.price=0;
+      saveState(u,s);
+      let hist = loadHistory();
+      for(let i=0;i<hist.length;i++){
+        if(hist[i].unit===u && !hist[i].complete && hist[i].start===st){
+          hist[i].complete=true; hist[i].finishedAt=now();
+          break;
+        }
+      }
+      localStorage.setItem(historyKey, JSON.stringify(hist));
+      changed=true;
+    }
+  });
+  if(changed) renderGrid();
+  UNITS.forEach(u=>{
+    const s=loadState(u);
+    const elTime = document.getElementById(u+'-time');
+    const elStatus = document.getElementById(u+'-status');
+    if(elTime) elTime.innerText = s.status==='active' ? msToHMS(Math.max(0,s.end-now())) : '--:--:--';
+    if(elStatus) elStatus.innerText = 'Status: ' + (s.status==='idle' ? 'Idle' : s.status==='active' ? 'Active' : s.status);
+  });
+  renderKPIs();
+}
+setInterval(tick,1000);
+tick();
+
+// Admin panel rendering
+const adminPanel = document.getElementById('adminPanel');
+document.getElementById('btn-admin').addEventListener('click', ()=>{ adminPanel.style.display = adminPanel.style.display==='none'?'block':'none'; renderAdmin(); });
+
+function renderKPIs(){
+  const hist = loadHistory();
+  const cutoff = now() - (30*24*60*60*1000);
+  let totalMs=0, income=0, cnt=0;
+  hist.forEach(h=>{
+    if((h.complete || h.canceled) && h.start >= cutoff){
+      totalMs += (h.end - h.start);
+      income += (h.price || 0);
+      cnt++;
+    }
+  });
+  const hours = Math.round((totalMs/3600000)*100)/100;
+  const kpis = document.getElementById('kpis');
+  if(kpis) kpis.innerHTML = `<div class="k"><div style="font-weight:700">${hours} hrs</div><div class="small-muted">Total durasi (30d)</div></div>
+                    <div class="k"><div style="font-weight:700">${fmtMoney(income)}</div><div class="small-muted">Total pemasukan (30d)</div></div>
+                    <div class="k"><div style="font-weight:700">${cnt}</div><div class="small-muted">Jumlah transaksi</div></div>`;
+}
+
+function renderAdmin(){
+  renderKPIs();
+  const hist = loadHistory();
+  const tbody = document.querySelector('#historyTable tbody');
+  tbody.innerHTML='';
+  hist.slice(0,100).forEach(h=>{
+    const tr = document.createElement('tr');
+    const date = new Date(h.start).toLocaleString();
+    const durH = Math.round(((h.end - h.start)/3600000)*100)/100;
+    tr.innerHTML = `<td>${date}</td><td>${h.unit}</td><td>${h.pack}</td><td>${durH}</td><td>${fmtMoney(h.price)}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+// Export CSV & clear history
+document.getElementById('btn-export').addEventListener('click', ()=>{
+  const hist = loadHistory();
+  let rows = [['Tanggal','Unit','Paket','DurasiHours','Harga','Complete','Canceled']];
+  hist.forEach(h=> rows.push([new Date(h.start).toLocaleString(), h.unit, h.pack, Math.round(((h.end-h.start)/3600000)*100)/100, h.price, !!h.complete, !!h.canceled]));
+  const csv = rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\\n');
+  const blob = new Blob([csv], {type:'text/csv'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'mantra_history.csv'; a.click();
+});
+document.getElementById('btn-clear-history').addEventListener('click', ()=>{ if(confirm('Hapus semua histori?')){ localStorage.removeItem(historyKey); renderAdmin(); alert('Histori dihapus'); } });
+document.getElementById('btn-reset-all').addEventListener('click', ()=>{ if(confirm('Reset semua timer?')){ UNITS.forEach(u=> saveState(u,{status:'idle',start:0,end:0,pack:'',price:0})); renderGrid(); renderAdmin(); alert('Reset selesai'); } });
+
+// Listen storage to sync across tabs
+window.addEventListener('storage', (e)=>{ if(e.key && e.key.startsWith('mantra_bcast_')){ renderGrid(); renderAdmin(); } });
+
+// Customer view detection
+const params = new URLSearchParams(location.search);
+const unitParam = params.get('unit');
+if(unitParam){
+  const app = document.getElementById('app');
+  app.innerHTML = `<div style="max-width:520px;margin:18px auto;"><div style="background:#fff;padding:18px;border-radius:14px;box-shadow:0 8px 24px rgba(10,10,30,0.06)">
+    <div style="font-weight:800;font-size:20px;text-align:center">Unit ${unitParam}</div>
+    <div style="text-align:center;margin-top:10px" id="custTimeDisplay">--:--:--</div>
+    <div style="text-align:center;color:var(--muted);margin-top:6px" id="custStatusDisplay">Status: --</div>
+    <div style="display:flex;gap:8px;justify-content:center;margin-top:12px">
+      <a class="qr-link" href="${location.pathname}">Kembali</a>
+    </div>
+    <div style="margin-top:12px;color:var(--muted);font-size:13px;text-align:center">Tampilkan link ini saat ditanya; ini view read-only untuk pelanggan.</div>
+  </div></div>`;
+  setInterval(()=>{
+    const s = loadState(unitParam);
+    const rem = Math.max(0, s.end - now());
+    const elTime = document.getElementById('custTimeDisplay');
+    const elStatus = document.getElementById('custStatusDisplay');
+    if(elTime) elTime.innerText = s.status==='active' ? msToHMS(rem) : '--:--:--';
+    if(elStatus) elStatus.innerText = 'Status: ' + (s.status==='active' ? 'Active' : 'Idle');
+  },500);
+}
+
+renderAdmin();
+renderGrid();
+
+</script>
+</body>
+</html>
